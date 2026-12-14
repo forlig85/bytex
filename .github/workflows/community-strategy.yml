@@ -21,8 +21,12 @@ jobs:
       - name: Validate document
         run: dotnet run --project src/Bytex.Cli -- documents validate --document examples/community/remtion-turtle-soup-reclaim/strategy.json
       - name: Backtest
-        run: dotnet run --project src/Bytex.Cli -- backtest --config examples/community/remtion-turtle-soup-reclaim/backtest.json --output ./reports 2>&1 | tail -40
-      - name: Result
-        run: |
-          ls -R reports | head -20
-          cat reports/*/result.json
+        run: dotnet run --project src/Bytex.Cli -- backtest --config examples/community/remtion-turtle-soup-reclaim/backtest.json --output ./reports 2>&1 | tail -30
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: |
+            reports/remtion-turtle-soup-reclaim/result.json
+            reports/remtion-turtle-soup-reclaim/summary.txt
+
