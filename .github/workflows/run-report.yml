@@ -1,0 +1,31 @@
+name: run-report
+
+on:
+  push:
+    branches: [hackathon-run-report]
+  workflow_dispatch:
+
+jobs:
+  run-report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Versions
+        run: |
+          uname -a
+          head -3 /etc/os-release
+          dotnet --version
+          dotnet --list-sdks
+      - name: Build
+        run: dotnet build -v m 2>&1 | tail -40
+      - name: EMA cross backtest
+        run: dotnet run --project examples/Bytex.Examples -- backtest-ema-cross 2>&1 | tail -100
+      - name: Live venue check
+        env:
+          BYTEX_LIVE_VENUE_TESTS: '1'
+        run: dotnet test tests/Bytex.Adapters.Tests --filter "FullyQualifiedName~Live" 2>&1 | tail -150
+        continue-on-error: true
